@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Broadcast Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050a0d;
+  --surface: #0d1519;
+  --surface2: #131c22;
+  --surface3: #1a252d;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8f0f4;
+  --muted: #5a7080;
+  --muted2: #7a9aaa;
+  --accent: #ff4d2e;
+  --accent2: #ff7a5c;
+  --green: #22d37a;
+  --green-dim: rgba(34,211,122,0.12);
+  --yellow: #f5c842;
+  --yellow-dim: rgba(245,200,66,0.12);
+  --blue: #3ab4f5;
+  --blue-dim: rgba(58,180,245,0.12);
+  --red-dim: rgba(255,77,46,0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Topbar ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 60px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.logo-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--accent);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%,100% { opacity:1; box-shadow: 0 0 14px var(--accent); }
+  50% { opacity:0.6; box-shadow: 0 0 6px var(--accent); }
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.badge-offline { background: rgba(90,112,128,0.2); color: var(--muted2); }
+.badge-live { background: var(--red-dim); color: var(--accent); border: 1px solid rgba(255,77,46,0.3); }
+.badge-ready { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,211,122,0.3); }
+
+.badge-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badge-live .badge-dot { animation: blink 1s step-start infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ── Layout ── */
+.shell {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  grid-template-rows: auto 1fr;
+  height: calc(100vh - 60px);
+  overflow: hidden;
+}
+
+/* ── Preview panel ── */
+.preview-panel {
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+.preview-wrap {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #000;
+  aspect-ratio: 16/9;
+  border: 1px solid var(--border2);
+  box-shadow: 0 0 60px rgba(0,0,0,0.6);
+}
+
+#preview {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.preview-hud {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 14px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.7) 0%, transparent 100%);
+}
+
+.hud-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  background: rgba(0,0,0,0.5);
+  border: 1px solid rgba(255,255,255,0.1);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hud-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.is-live .hud-dot {
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: blink 1s step-start infinite;
+}
+
+.hud-viewers {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-family: 'JetBrains Mono', monospace;
+  color: rgba(255,255,255,0.8);
+  padding: 6px 12px;
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  background: rgba(0,0,0,0.5);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.preview-bottom {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 14px;
+  background: linear-gradient(0deg, rgba(0,0,0,0.7) 0%, transparent 100%);
+}
+
+.stream-title-display {
+  font-size: 0.9rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+/* ── Controls ── */
+.controls {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.ctrl-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--muted2);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.ctrl-btn:hover:not(:disabled) {
+  border-color: var(--border2);
+  background: var(--surface3);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.ctrl-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.ctrl-btn.danger { color: var(--accent); }
+.ctrl-btn.danger:hover:not(:disabled) { background: var(--red-dim); border-color: rgba(255,77,46,0.3); }
+.ctrl-btn.success { color: var(--green); }
+.ctrl-btn.success:hover:not(:disabled) { background: var(--green-dim); border-color: rgba(34,211,122,0.3); }
+.ctrl-btn.active { background: var(--red-dim); color: var(--accent); border-color: rgba(255,77,46,0.4); }
+
+.ctrl-icon { font-size: 1.4rem; }
+
+/* Go Live mega button */
+.go-live-btn {
+  padding: 15px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255,77,46,0.4);
+  background: linear-gradient(135deg, #ff4d2e 0%, #c91a00 100%);
+  color: white;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 8px 30px rgba(255,77,46,0.3);
+}
+
+.go-live-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 40px rgba(255,77,46,0.45);
+}
+
+.go-live-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+.go-live-btn.stop-mode { background: linear-gradient(135deg, #1a252d, #0f191e); border-color: var(--border2); box-shadow: none; color: var(--muted2); }
+
+/* Quality selector */
+.quality-row {
+  display: flex;
+  gap: 8px;
+}
+
+.q-btn {
+  flex: 1;
+  padding: 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--muted2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.q-btn.active {
+  border-color: var(--blue);
+  background: var(--blue-dim);
+  color: var(--blue);
+}
+
+.q-btn:hover:not(.active) { border-color: var(--border2); color: var(--text); }
+
+/* Stream title input */
+.title-input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.title-input:focus { border-color: var(--accent); }
+.title-input::placeholder { color: var(--muted); }
+
+/* Stats row */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.stat-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.stat-value.live { color: var(--accent); }
+.stat-value.green { color: var(--green); }
+
+/* ── Right sidebar ── */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border);
+  overflow: hidden;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  flex: 1;
+  padding: 14px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.15s;
+}
+
+.tab.active { color: var(--text); border-bottom-color: var(--accent); }
+.tab:hover:not(.active) { color: var(--muted2); }
+
+.tab-pane { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+.tab-pane.active { display: flex; }
+
+/* Viewer list */
+.viewer-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.viewer-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.viewer-name { font-weight: 500; }
+.viewer-id { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted); }
+
+.kick-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,77,46,0.3);
+  background: var(--red-dim);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.kick-btn:hover { background: rgba(255,77,46,0.25); }
+
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  gap: 8px;
+}
+.empty-icon { font-size: 2rem; opacity: 0.4; }
+
+/* Chat */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface3) transparent;
+}
+
+.chat-msg {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  animation: slideIn 0.2s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.chat-msg.broadcaster-msg { border-left: 3px solid var(--accent); }
+.chat-author { font-weight: 600; font-size: 0.75rem; margin-bottom: 3px; }
+.chat-author.broadcaster { color: var(--accent); }
+.chat-author.viewer { color: var(--blue); }
+.chat-time { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--muted); float: right; }
+
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.chat-input {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.chat-input:focus { border-color: var(--accent); }
+.chat-input::placeholder { color: var(--muted); }
+
+.send-btn {
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--accent);
+  color: white;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.send-btn:hover { background: var(--accent2); }
+
+/* Log tab */
+.log-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface3) transparent;
+}
+
+.log-entry {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted2);
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--surface2);
+  border-left: 2px solid var(--surface3);
+  line-height: 1.4;
+}
+
+.log-entry.warn { border-left-color: var(--yellow); color: var(--yellow); }
+.log-entry.success { border-left-color: var(--green); color: var(--green); }
+.log-entry.error { border-left-color: var(--accent); color: var(--accent); }
+
+/* Viewer link section */
+.link-section {
+  background: var(--surface2);
+  border-top: 1px solid var(--border);
+  padding: 12px;
+}
+
+.link-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.link-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+.link-input {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  outline: none;
+}
+
+.copy-btn {
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border2);
+  background: var(--surface3);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.copy-btn:hover { background: var(--surface2); border-color: var(--blue); color: var(--blue); }
+
+/* Section labels */
+.section-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 4px; }
+
+/* Connection status bar */
+.conn-bar {
+  height: 3px;
+  background: var(--muted);
+  transition: background 0.4s ease;
+}
+.conn-bar.connected { background: var(--green); }
+.conn-bar.error { background: var(--accent); }
+
+/* Timer */
+.timer {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--muted2);
+}
+.timer.running { color: var(--accent); }
+
+/* Mobile */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; height: auto; overflow: visible; }
+  .preview-panel { grid-row: auto; }
+  .sidebar { height: 60vh; border-left: none; border-top: 1px solid var(--border); }
+  .controls { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="conn-bar" id="connBar"></div>
+
+<nav class="topbar">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    Studio
+  </div>
+  <div class="topbar-right">
+    <span class="timer" id="timer">00:00:00</span>
+    <span class="badge badge-offline" id="broadcastBadge">
+      <span class="badge-dot"></span>
+      <span id="broadcastBadgeLabel">Offline</span>
+    </span>
+    <span class="badge badge-offline" id="socketBadge">
+      <span class="badge-dot"></span>
+      <span id="socketBadgeLabel">Connecting</span>
+    </span>
+  </div>
+</nav>
+
+<div class="shell">
+  <!-- Left: Preview + Controls -->
+  <section class="preview-panel">
+
+    <div class="preview-wrap" id="previewWrap">
+      <video id="preview" autoplay muted playsinline></video>
+      <div class="preview-hud">
+        <div class="hud-badge" id="hudBadge">
+          <span class="hud-dot"></span>
+          <span id="hudLabel">OFFLINE</span>
+        </div>
+        <div class="hud-viewers">
+          👁 <span id="hudViewers">0</span>
+        </div>
+      </div>
+      <div class="preview-bottom">
+        <div class="stream-title-display" id="streamTitleDisplay">—</div>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-label">Viewers</div>
+        <div class="stat-value" id="statViewers">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Camera</div>
+        <div class="stat-value" id="statCamera">Off</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Stream</div>
+        <div class="stat-value" id="statStream">Idle</div>
+      </div>
+    </div>
+
+    <!-- Stream Title -->
+    <div>
+      <div class="section-label">Stream Title</div>
+      <input class="title-input" id="titleInput" type="text" maxlength="120" placeholder="Give your stream a title…" value="Live Stream">
+    </div>
+
+    <!-- Quality -->
+    <div>
+      <div class="section-label">Quality</div>
+      <div class="quality-row">
+        <button class="q-btn" data-w="640" data-h="360" data-fps="24">360p</button>
+        <button class="q-btn" data-w="1280" data-h="720" data-fps="30">720p</button>
+        <button class="q-btn active" data-w="1920" data-h="1080" data-fps="30">1080p</button>
+        <button class="q-btn" data-w="2560" data-h="1440" data-fps="30">1440p</button>
+      </div>
+    </div>
+
+    <!-- Controls grid -->
+    <div class="controls">
+      <button class="ctrl-btn success" id="startCamBtn">
+        <span class="ctrl-icon">📷</span> Start Camera
+      </button>
+      <button class="ctrl-btn" id="muteMicBtn" disabled>
+        <span class="ctrl-icon">🎤</span> Mic On
+      </button>
+      <button class="ctrl-btn" id="muteVidBtn" disabled>
+        <span class="ctrl-icon">👁</span> Cam On
+      </button>
+      <button class="ctrl-btn danger" id="stopCamBtn" disabled>
+        <span class="ctrl-icon">⏹</span> Stop Camera
+      </button>
+    </div>
+
+    <button class="go-live-btn" id="goLiveBtn" disabled>
+      <span>🔴</span> Go Live
+    </button>
+
+  </section>
+
+  <!-- Right: Sidebar -->
+  <aside class="sidebar">
+    <div class="tabs">
+      <button class="tab active" data-tab="viewers">Viewers</button>
+      <button class="tab" data-tab="chat">Chat</button>
+      <button class="tab" data-tab="log">Log</button>
+    </div>
+
+    <!-- Viewers tab -->
+    <div class="tab-pane active" id="tab-viewers">
+      <div class="viewer-list" id="viewerList">
+        <div class="empty-state">
+          <div class="empty-icon">👥</div>
+          <span>No viewers connected</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat tab -->
+    <div class="tab-pane" id="tab-chat">
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="chatInput" type="text" maxlength="300" placeholder="Message to viewers…">
+        <button class="send-btn" id="sendBtn">Send</button>
+      </div>
+    </div>
+
+    <!-- Log tab -->
+    <div class="tab-pane" id="tab-log">
+      <div class="log-list" id="logList"></div>
+    </div>
+
+    <!-- Always-visible viewer link -->
+    <div class="link-section">
+      <div class="link-label">Viewer Link</div>
+      <div class="link-row">
+        <input class="link-input" id="viewerLink" type="text" readonly>
+        <button class="copy-btn" id="copyBtn">Copy</button>
+        <button class="copy-btn" id="openBtn">Open</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+// ── Config ────────────────────────────────────────────────────────────────────
+const RTC_CONFIG = {
+  iceServers: [
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+  ],
+};
+
+let selectedQuality = { w: 1920, h: 1080, fps: 30 };
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let ws = null;
+let localStream = null;
+let streamActive = false;
+let micMuted = false;
+let camMuted = false;
+let reconnectTimer = null;
+let timerInterval = null;
+let streamStartedAt = null;
+const peers = new Map();
+const pendingViewers = new Set();
+const viewerNames = new Map();
+
+// ── DOM refs ──────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const preview = $('preview'), previewWrap = $('previewWrap');
+const hudBadge = $('hudBadge'), hudLabel = $('hudLabel'), hudViewers = $('hudViewers');
+const statViewers = $('statViewers'), statCamera = $('statCamera'), statStream = $('statStream');
+const socketBadge = $('socketBadge'), socketBadgeLabel = $('socketBadgeLabel');
+const broadcastBadge = $('broadcastBadge'), broadcastBadgeLabel = $('broadcastBadgeLabel');
+const connBar = $('connBar');
+const goLiveBtn = $('goLiveBtn');
+const startCamBtn = $('startCamBtn'), stopCamBtn = $('stopCamBtn');
+const muteMicBtn = $('muteMicBtn'), muteVidBtn = $('muteVidBtn');
+const titleInput = $('titleInput'), streamTitleDisplay = $('streamTitleDisplay');
+const viewerList = $('viewerList'), chatMessages = $('chatMessages'), logList = $('logList');
+const chatInput = $('chatInput'), sendBtn = $('sendBtn');
+const viewerLink = $('viewerLink'), copyBtn = $('copyBtn'), openBtn = $('openBtn');
+const timer = $('timer');
+
+viewerLink.value = `${location.origin}/view.html`;
+
+// ── Logging ───────────────────────────────────────────────────────────────────
+function addLog(msg, type = 'info') {
+  const el = document.createElement('div');
+  el.className = `log-entry ${type}`;
+  const t = new Date().toLocaleTimeString('en-US', { hour12: false });
+  el.textContent = `[${t}] ${msg}`;
+  logList.prepend(el);
+  while (logList.children.length > 60) logList.removeChild(logList.lastChild);
+}
+
+// ── Timer ─────────────────────────────────────────────────────────────────────
+function startTimer() {
+  streamStartedAt = Date.now();
+  timer.classList.add('running');
+  timerInterval = setInterval(() => {
+    const s = Math.floor((Date.now() - streamStartedAt) / 1000);
+    const h = String(Math.floor(s / 3600)).padStart(2, '0');
+    const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const sec = String(s % 60).padStart(2, '0');
+    timer.textContent = `${h}:${m}:${sec}`;
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  timer.textContent = '00:00:00';
+  timer.classList.remove('running');
+}
+
+// ── UI Update ─────────────────────────────────────────────────────────────────
+function updateUI(viewerCount = null) {
+  const camOn = Boolean(localStream);
+  const count = viewerCount !== null ? viewerCount : parseInt(statViewers.textContent) || 0;
+
+  statCamera.textContent = camOn ? 'Ready' : 'Off';
+  statCamera.className = `stat-value ${camOn ? 'green' : ''}`;
+  statStream.textContent = streamActive ? 'Live' : camOn ? 'Standby' : 'Idle';
+  statStream.className = `stat-value ${streamActive ? 'live' : ''}`;
+  statViewers.textContent = count;
+  hudViewers.textContent = count;
+
+  hudBadge.className = `hud-badge ${streamActive ? 'is-live' : ''}`;
+  hudLabel.textContent = streamActive ? 'LIVE' : 'OFFLINE';
+
+  broadcastBadge.className = `badge ${streamActive ? 'badge-live' : camOn ? 'badge-ready' : 'badge-offline'}`;
+  broadcastBadgeLabel.textContent = streamActive ? 'Live' : camOn ? 'Ready' : 'Offline';
+
+  streamTitleDisplay.textContent = titleInput.value || '—';
+
+  goLiveBtn.disabled = !camOn || !ws || ws.readyState !== WebSocket.OPEN;
+  goLiveBtn.className = `go-live-btn ${streamActive ? 'stop-mode' : ''}`;
+  goLiveBtn.innerHTML = streamActive ? '<span>⏹</span> Stop Stream' : '<span>🔴</span> Go Live';
+
+  startCamBtn.disabled = camOn;
+  stopCamBtn.disabled = !camOn;
+  muteMicBtn.disabled = !camOn;
+  muteVidBtn.disabled = !camOn;
+
+  if (camOn) {
+    muteMicBtn.innerHTML = `<span class="ctrl-icon">${micMuted ? '🔇' : '🎤'}</span> ${micMuted ? 'Unmute Mic' : 'Mute Mic'}`;
+    muteVidBtn.innerHTML = `<span class="ctrl-icon">${camMuted ? '🙈' : '👁'}</span> ${camMuted ? 'Show Cam' : 'Hide Cam'}`;
+  }
+}
+
+// ── Viewer list ───────────────────────────────────────────────────────────────
+function renderViewerList() {
+  if (viewerNames.size === 0) {
+    viewerList.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><span>No viewers connected</span></div>`;
+    return;
+  }
+  viewerList.innerHTML = '';
+  for (const [id, name] of viewerNames) {
+    const el = document.createElement('div');
+    el.className = 'viewer-item';
+    el.innerHTML = `
+      <div>
+        <div class="viewer-name">${name}</div>
+        <div class="viewer-id">${id}</div>
+      </div>
+      <button class="kick-btn" data-id="${id}">Kick</button>
+    `;
+    el.querySelector('.kick-btn').onclick = () => {
+      send({ type: 'kick-viewer', viewerId: id });
+      addLog(`Kicked viewer ${id}`, 'warn');
+    };
+    viewerList.appendChild(el);
+  }
+}
+
+// ── Chat ──────────────────────────────────────────────────────────────────────
+function addChatMessage(msg) {
+  const el = document.createElement('div');
+  el.className = `chat-msg ${msg.role === 'broadcaster' ? 'broadcaster-msg' : ''}`;
+  const t = new Date(msg.ts).toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
+  el.innerHTML = `
+    <div class="chat-author ${msg.role === 'broadcaster' ? 'broadcaster' : 'viewer'}">
+      ${msg.name}
+      <span class="chat-time">${t}</span>
+    </div>
+    ${msg.text}
+  `;
+  chatMessages.appendChild(el);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function sendChat() {
+  const text = chatInput.value.trim();
+  if (!text) return;
+  send({ type: 'chat', text });
+  chatInput.value = '';
+}
+
+// ── WebSocket ─────────────────────────────────────────────────────────────────
+function send(payload) {
+  if (!ws || ws.readyState !== WebSocket.OPEN) return;
+  ws.send(JSON.stringify(payload));
+}
+
+function setSocketState(label, connected) {
+  socketBadge.className = `badge ${connected ? 'badge-ready' : 'badge-offline'}`;
+  socketBadgeLabel.textContent = label;
+  connBar.className = `conn-bar ${connected ? 'connected' : 'error'}`;
+}
+
+function connectSocket() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}`);
+  setSocketState('Connecting…', false);
+
+  ws.onopen = () => {
+    setSocketState('Connected', true);
+    addLog('WebSocket connected', 'success');
+    send({ type: 'register', role: 'broadcaster', title: titleInput.value });
+  };
+
+  ws.onmessage = async (evt) => {
+    let msg;
+    try { msg = JSON.parse(evt.data); } catch { return; }
+    await handleMessage(msg);
+  };
+
+  ws.onclose = () => {
+    setSocketState('Reconnecting…', false);
+    addLog('WebSocket disconnected. Reconnecting…', 'warn');
+    closeAllPeers();
+    updateUI();
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(connectSocket, 2000);
+  };
+
+  ws.onerror = () => addLog('WebSocket error', 'error');
+}
+
+async function handleMessage(msg) {
+  switch (msg.type) {
+    case 'registered':
+      viewerNames.clear();
+      (msg.waitingViewers || []).forEach(id => pendingViewers.add(id));
+      renderViewerList();
+      addLog(`Registered as broadcaster (${msg.viewerCount} viewers)`, 'success');
+      if (localStream) { send({ type: 'broadcast-state', active: streamActive, title: titleInput.value }); flushPendingViewers(); }
+      updateUI(msg.viewerCount);
+      if (msg.chatHistory) msg.chatHistory.forEach(addChatMessage);
+      break;
+
+    case 'viewer-joined':
+      viewerNames.set(msg.viewerId, msg.name || msg.viewerId);
+      pendingViewers.add(msg.viewerId);
+      renderViewerList();
+      addLog(`${msg.name || msg.viewerId} joined`, 'success');
+      flushPendingViewers();
+      break;
+
+    case 'viewer-left':
+      viewerNames.delete(msg.viewerId);
+      pendingViewers.delete(msg.viewerId);
+      closePeer(msg.viewerId);
+      renderViewerList();
+      addLog(`${msg.viewerId} left`);
+      break;
+
+    case 'viewer-rename':
+      viewerNames.set(msg.viewerId, msg.name);
+      renderViewerList();
+      break;
+
+    case 'viewer-list':
+      (msg.viewerIds || []).forEach(id => { pendingViewers.add(id); });
+      flushPendingViewers();
+      break;
+
+    case 'viewer-count':
+      updateUI(msg.viewerCount);
+      break;
+
+    case 'stream-status':
+      updateUI(msg.viewerCount);
+      break;
+
+    case 'signal':
+      await handleSignal(msg);
+      break;
+
+    case 'chat':
+      addChatMessage(msg);
+      break;
+
+    case 'error':
+      addLog(`Server: ${msg.error}`, 'error');
+      break;
+
+    default:
+      addLog(`Unhandled: ${msg.type}`);
+  }
+}
+
+// ── WebRTC ────────────────────────────────────────────────────────────────────
+function closePeer(viewerId) {
+  const pc = peers.get(viewerId);
+  if (!pc) return;
+  pc.onicecandidate = null; pc.onconnectionstatechange = null; pc.close();
+  peers.delete(viewerId);
+}
+
+function closeAllPeers() { for (const id of peers.keys()) closePeer(id); }
+
+function buildPeer(viewerId) {
+  closePeer(viewerId);
+  const pc = new RTCPeerConnection(RTC_CONFIG);
+  if (localStream) localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+
+  pc.onicecandidate = ({ candidate }) => {
+    if (candidate) send({ type: 'signal', viewerId, candidate });
+  };
+
+  pc.onconnectionstatechange = () => {
+    addLog(`Peer ${viewerId}: ${pc.connectionState}`);
+    if (['failed', 'closed', 'disconnected'].includes(pc.connectionState)) closePeer(viewerId);
+  };
+
+  peers.set(viewerId, pc);
+  return pc;
+}
+
+async function createOffer(viewerId) {
+  if (!localStream) { pendingViewers.add(viewerId); return; }
+  try {
+    const pc = buildPeer(viewerId);
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    send({ type: 'signal', viewerId, description: pc.localDescription });
+    addLog(`Offer sent to ${viewerId}`);
+  } catch (e) { addLog(`Offer failed for ${viewerId}: ${e.message}`, 'error'); }
+}
+
+function flushPendingViewers() {
+  if (!localStream) return;
+  const ids = Array.from(pendingViewers);
+  pendingViewers.clear();
+  ids.forEach(createOffer);
+}
+
+async function handleSignal(msg) {
+  const pc = peers.get(msg.viewerId);
+  if (!pc) { addLog(`Signal for unknown viewer ${msg.viewerId}`, 'warn'); return; }
+  try {
+    if (msg.description) { await pc.setRemoteDescription(msg.description); addLog(`Answer received from ${msg.viewerId}`); }
+    if (msg.candidate) await pc.addIceCandidate(msg.candidate);
+  } catch (e) { addLog(`Signal error (${msg.viewerId}): ${e.message}`, 'error'); }
+}
+
+// ── Camera ────────────────────────────────────────────────────────────────────
+async function startCamera() {
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: selectedQuality.w }, height: { ideal: selectedQuality.h }, frameRate: { ideal: selectedQuality.fps, max: selectedQuality.fps } },
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 48000 },
+    });
+    preview.srcObject = localStream;
+    micMuted = false; camMuted = false;
+    addLog(`Camera started at ${selectedQuality.w}×${selectedQuality.h}@${selectedQuality.fps}fps`, 'success');
+    updateUI();
+  } catch (e) {
+    addLog(`Camera error: ${e.message}`, 'error');
+    setSocketState('Camera blocked', false);
+  }
+}
+
+function stopCamera() {
+  if (streamActive) stopStream();
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  preview.srcObject = null;
+  addLog('Camera stopped');
+  updateUI();
+}
+
+function toggleMic() {
+  if (!localStream) return;
+  micMuted = !micMuted;
+  localStream.getAudioTracks().forEach(t => t.enabled = !micMuted);
+  addLog(`Mic ${micMuted ? 'muted' : 'unmuted'}`);
+  updateUI();
+}
+
+function toggleCam() {
+  if (!localStream) return;
+  camMuted = !camMuted;
+  localStream.getVideoTracks().forEach(t => t.enabled = !camMuted);
+  addLog(`Camera ${camMuted ? 'hidden' : 'shown'}`);
+  updateUI();
+}
+
+// ── Stream ────────────────────────────────────────────────────────────────────
+function goLive() {
+  if (streamActive) { stopStream(); return; }
+  if (!localStream) return;
+  streamActive = true;
+  send({ type: 'broadcast-state', active: true, title: titleInput.value });
+  send({ type: 'sync-viewers' });
+  flushPendingViewers();
+  startTimer();
+  addLog('Stream started', 'success');
+  updateUI();
+}
+
+function stopStream() {
+  if (!streamActive) return;
+  streamActive = false;
+  closeAllPeers();
+  pendingViewers.clear();
+  send({ type: 'broadcast-state', active: false });
+  stopTimer();
+  addLog('Stream stopped', 'warn');
+  updateUI();
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    $('tab-' + tab.dataset.tab).classList.add('active');
+  };
+});
+
+// ── Quality buttons ───────────────────────────────────────────────────────────
+document.querySelectorAll('.q-btn').forEach(btn => {
+  btn.onclick = () => {
+    if (localStream) { addLog('Stop camera before changing quality', 'warn'); return; }
+    document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedQuality = { w: +btn.dataset.w, h: +btn.dataset.h, fps: +btn.dataset.fps };
+    addLog(`Quality set to ${btn.dataset.w}×${btn.dataset.h}@${btn.dataset.fps}fps`);
+  };
+});
+
+// ── Events ────────────────────────────────────────────────────────────────────
+startCamBtn.onclick = startCamera;
+stopCamBtn.onclick = stopCamera;
+muteMicBtn.onclick = toggleMic;
+muteVidBtn.onclick = toggleCam;
+goLiveBtn.onclick = goLive;
+sendBtn.onclick = sendChat;
+chatInput.onkeydown = e => { if (e.key === 'Enter') sendChat(); };
+
+copyBtn.onclick = async () => {
+  try { await navigator.clipboard.writeText(viewerLink.value); addLog('Link copied!', 'success'); }
+  catch { addLog('Copy failed', 'error'); }
+};
+openBtn.onclick = () => window.open(viewerLink.value, '_blank', 'noopener');
+
+titleInput.oninput = () => { streamTitleDisplay.textContent = titleInput.value || '—'; };
+
+window.onbeforeunload = () => {
+  stopStream(); stopCamera();
+  if (ws && ws.readyState === WebSocket.OPEN) ws.close();
+};
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+updateUI();
+connectSocket();
+</script>
+</body>
+</html>

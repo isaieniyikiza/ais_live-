@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+<title>STREAMVERSE PRO · Live Broadcast + Camera View</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ===== PROFESSIONAL DARK THEME (GOLD / GREEN BROADCAST) ===== */
+:root {
+  --gold:        #c9a84c;
+  --gold-light:  #e8c97a;
+  --gold-dim:    rgba(201,168,76,0.15);
+  --gold-glow:   rgba(201,168,76,0.35);
+  --gold-border: rgba(201,168,76,0.3);
+
+  --green:       #1db87a;
+  --green-light: #3dd698;
+  --green-dim:   rgba(29,184,122,0.15);
+
+  --red:         #e63025;
+  --red-dim:     rgba(230,48,37,0.15);
+
+  --bg-deep:     #0a0e14;
+  --bg-surface:  #0d1520;
+  --bg-card:     rgba(255,255,255,0.04);
+  --surface2:    rgba(255,255,255,0.07);
+  --surface3:    rgba(255,255,255,0.11);
+  --border:      rgba(255,255,255,0.08);
+
+  --text:        #f0ece0;
+  --text2:       #b8b09a;
+  --text3:       #7a7060;
+
+  --radius:      20px;
+  --radius-sm:   12px;
+  --radius-xs:   8px;
+  
+  --shadow-gold: 0 8px 40px rgba(201,168,76,0.2), 0 2px 12px rgba(201,168,76,0.1);
+  --shadow-card: 0 20px 60px rgba(0,0,0,0.5), 0 4px 16px rgba(0,0,0,0.3);
+  --transition-smooth: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+  --tab-active-glow: 0 0 12px rgba(201,168,76,0.6);
+}
+
+html, body { height: 100%; overflow-x: hidden; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background:
+    radial-gradient(ellipse 80% 60% at 10% 0%,   rgba(201,168,76,0.12) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 80% at 90% 100%,  rgba(29,184,122,0.10) 0%, transparent 55%),
+    linear-gradient(160deg, #0a0e14 0%, #0d1520 45%, #111a12 100%);
+  background-attachment: fixed;
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  padding-bottom: 78px;
+}
+
+/* Noise texture overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0; opacity: 0.5;
+}
+
+/* ===== STICKY HEADER ===== */
+.studio-header {
+  position: sticky;
+  top: 0;
+  z-index: 110;
+  background: rgba(10, 14, 20, 0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--gold-border);
+  padding: 0.7rem 4%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.logo i {
+  color: var(--gold);
+  font-size: 1.3rem;
+}
+.brand-text {
+  font-family: 'Cormorant Garamond', serif;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.studio-badge {
+  background: var(--gold-dim);
+  padding: 4px 12px;
+  border-radius: 60px;
+  font-size: 0.6rem;
+  font-weight: 600;
+  border-left: 2px solid var(--gold);
+}
+.profile-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  padding: 4px 12px 4px 6px;
+  border-radius: 60px;
+  border: 1px solid var(--gold-border);
+}
+.profile-card img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+}
+.profile-card span {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.theme-toggle {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: var(--gold);
+  padding: 6px;
+  border-radius: 50%;
+  transition: 0.2s;
+  min-width: 40px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== BOTTOM TAB BAR ===== */
+.bottom-tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: rgba(10, 14, 20, 0.96);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--gold-border);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 8px 12px 12px;
+  z-index: 120;
+  box-shadow: 0 -8px 25px rgba(0,0,0,0.5);
+}
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  color: var(--text3);
+  font-size: 0.7rem;
+  font-weight: 600;
+  transition: var(--transition-smooth);
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 40px;
+  width: 25%;
+  font-family: 'Outfit', sans-serif;
+}
+.tab-item i {
+  font-size: 1.6rem;
+  transition: transform 0.2s ease;
+}
+.tab-item.active {
+  color: var(--gold);
+  background: var(--gold-dim);
+  text-shadow: 0 0 6px rgba(201,168,76,0.5);
+}
+.tab-item.active i {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 0 5px var(--gold));
+}
+.tab-item:active i { transform: scale(0.92); }
+
+/* Tab panels */
+.tab-panel {
+  display: none;
+  animation: panelFade 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+}
+.tab-panel.active-panel { display: block; }
+@keyframes panelFade {
+  from { opacity: 0; transform: translateX(8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ===== HERO SECTION ===== */
+.hero-studio {
+  min-height: 65vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: radial-gradient(circle at 20% 30%, rgba(201,168,76,0.25), #000000 85%),
+              url('https://images.unsplash.com/photo-1601944179066-29786cb9d32a?auto=format&fit=crop&w=1400&q=80');
+  background-size: cover;
+  background-position: center;
+  padding: 2rem 1rem;
+  border-radius: 0 0 32px 32px;
+  margin-bottom: 1rem;
+}
+.hero-content h1 {
+  font-size: clamp(2rem, 8vw, 4rem);
+  font-weight: 800;
+  font-family: 'Cormorant Garamond', serif;
+  background: linear-gradient(135deg, var(--gold-light), var(--green-light));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-tagline {
+  font-size: clamp(0.9rem, 4vw, 1.2rem);
+  margin: 1rem 0 1.5rem;
+  color: var(--text2);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  border: none;
+  padding: 0.9rem 1.8rem;
+  font-weight: 700;
+  border-radius: 50px;
+  color: #1a1000;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-gold);
+}
+.btn-gold:active { transform: scale(0.96); }
+
+/* Cards grid (Home) */
+.section-container {
+  padding: 1.5rem 4% 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.section-title {
+  font-size: clamp(1.3rem, 6vw, 1.8rem);
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-left: 5px solid var(--gold);
+  padding-left: 1rem;
+  font-family: 'Cormorant Garamond', serif;
+}
+.cards-grid, .tv-channel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+.broadcast-card, .channel-item {
+  background: var(--bg-card);
+  border-radius: 24px;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+  border: 1px solid var(--gold-border);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+  cursor: pointer;
+}
+.broadcast-card:hover, .channel-item:hover {
+  border-color: var(--gold);
+  transform: translateY(-4px);
+  box-shadow: 0 18px 32px rgba(0,0,0,0.4);
+}
+.card-img {
+  position: relative;
+  height: 170px;
+  overflow: hidden;
+}
+.card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.broadcast-card:hover .card-img img {
+  transform: scale(1.05);
+}
+.live-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--red);
+  padding: 4px 12px;
+  border-radius: 30px;
+  font-size: 0.65rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  animation: softPulse 1.5s infinite;
+}
+@keyframes softPulse {
+  0% { opacity: 0.85; box-shadow: 0 0 0 0 rgba(230,48,37,0.4);}
+  70% { opacity: 1; box-shadow: 0 0 0 8px rgba(230,48,37,0);}
+  100% { opacity: 0.85; box-shadow: 0 0 0 0 rgba(230,48,37,0);}
+}
+.card-content { padding: 1.2rem; }
+.card-content h3 {
+  font-size: 1.2rem;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.channel-item {
+  position: relative;
+}
+.channel-item img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 18px;
+  border: 2px solid transparent;
+}
+.channel-badge {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(6px);
+  padding: 5px 12px;
+  border-radius: 30px;
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+/* ===== LIVE TAB (VIDEO + CHAT) ===== */
+.live-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 0;
+  height: calc(100vh - 140px);
+  overflow: hidden;
+}
+.video-section {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 14px;
+  overflow-y: auto;
+}
+.player-outer {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  aspect-ratio: 16/9;
+  background: #000;
+  box-shadow: 0 0 0 1px var(--gold-border), 0 24px 80px rgba(0,0,0,0.6);
+}
+.player-outer.is-live {
+  box-shadow: 0 0 0 1px var(--gold), 0 0 40px rgba(201,168,76,0.2), 0 24px 80px rgba(0,0,0,0.6);
+}
+#player { width: 100%; height: 100%; display: block; object-fit: cover; }
+.hud-tl, .hud-tr, .hud-bl { position: absolute; pointer-events: none; }
+.hud-tl { top: 14px; left: 14px; }
+.hud-tr { top: 14px; right: 14px; }
+.hud-bl { bottom: 0; left: 0; right: 0; padding: 30px 16px 14px; background: linear-gradient(0deg, rgba(0,0,0,0.75), transparent); }
+.hud-live-chip, .hud-viewer-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.1);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.hud-live-chip.live { background: var(--red-dim); border-color: rgba(230,48,37,0.4); color: white; }
+.hud-live-dot { width: 7px; height: 7px; border-radius: 50%; background: white; animation: blink 1s step-start infinite; }
+.hud-title { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; }
+.waiting-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: linear-gradient(160deg,#060c10 0%,#0d1a14 100%); transition: opacity 0.4s; }
+.waiting-overlay.hidden { opacity: 0; pointer-events: none; }
+.info-bar {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.video-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.control-icon {
+  background: var(--surface2);
+  border: 1px solid var(--gold-border);
+  border-radius: 40px;
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.control-icon:hover { background: var(--surface3); border-color: var(--gold); }
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border);
+  background: rgba(6,10,14,0.7);
+  height: 100%;
+}
+.chat-header {
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+}
+.chat-msgs {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.chat-msg {
+  padding: 10px 12px;
+  border-radius: var(--radius-xs);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  animation: msgIn 0.22s ease both;
+}
+.chat-msg.broadcaster { background: var(--gold-dim); border-color: var(--gold-border); }
+.chat-msg.mine { background: var(--green-dim); border-color: rgba(29,184,122,0.25); }
+.chat-input-row {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+}
+.chat-input {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+}
+.chat-send {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-xs);
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  border: none;
+  cursor: pointer;
+}
+
+/* ===== PRO STUDIO TAB ===== */
+.pro-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem 4% 2rem;
+}
+.pro-card {
+  background: var(--bg-card);
+  border-radius: 28px;
+  padding: 1.4rem;
+  border-left: 4px solid var(--gold);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(4px);
+  transition: transform 0.2s;
+}
+.pro-card:hover { transform: translateY(-3px); }
+.pro-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  font-family: 'Cormorant Garamond', serif;
+}
+.pro-title i { color: var(--gold); }
+.stream-stats {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin: 15px 0;
+}
+.stat-item {
+  background: rgba(0,0,0,0.4);
+  padding: 10px 16px;
+  border-radius: 20px;
+  text-align: center;
+  flex: 1;
+}
+.bitrate-meter {
+  height: 8px;
+  background: #2c2c2c;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+.bitrate-fill {
+  width: 68%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--green-light));
+  border-radius: 8px;
+  animation: bitrateWave 2s ease infinite alternate;
+}
+@keyframes bitrateWave {
+  0% { width: 62%; opacity: 0.9; }
+  100% { width: 78%; opacity: 1; }
+}
+.audio-wave {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  margin: 12px 0;
+}
+.audio-wave span {
+  width: 5px;
+  height: 20px;
+  background: var(--gold);
+  border-radius: 4px;
+  animation: audioBounce 0.8s infinite alternate;
+}
+.audio-wave span:nth-child(2) { animation-delay: 0.2s; height: 32px; }
+.audio-wave span:nth-child(3) { animation-delay: 0.4s; height: 24px; }
+@keyframes audioBounce {
+  from { height: 10px; opacity: 0.5; }
+  to { height: 35px; opacity: 1; }
+}
+.glow-text {
+  background: linear-gradient(135deg, var(--gold-light), var(--green-light));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: bold;
+}
+
+/* Join screen styling */
+#joinScreen {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse 70% 50% at 30% 20%, rgba(201,168,76,0.2) 0%, #060a0d 100%);
+}
+.join-card {
+  width: 100%; max-width: 440px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--gold-border);
+  border-radius: 28px;
+  padding: 44px 36px;
+  box-shadow: var(--shadow-card);
+  animation: cardIn 0.7s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(32px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.join-brand-name { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 600; background: linear-gradient(135deg, var(--gold-light), var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.name-field {
+  width: 100%; padding: 15px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold-border);
+  background: rgba(201,168,76,0.05);
+  color: var(--text);
+}
+.join-btn, .guest-btn {
+  width: 100%; padding: 16px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  margin-top: 12px;
+  cursor: pointer;
+}
+.join-btn { background: linear-gradient(135deg, var(--gold-light), var(--gold)); border: none; color: #1a1000; }
+.guest-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--text2); }
+
+/* Toast */
+.toast-stack { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); z-index: 9000; width: 90%; max-width: 360px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { background: #1a1f2a; border-left: 3px solid var(--gold); padding: 12px 16px; border-radius: 60px; color: var(--text); font-size: 0.85rem; animation: fadeUp 0.3s; pointer-events: all; }
+
+@media (max-width: 720px) {
+  .live-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .chat-panel { min-height: 300px; }
+  .bottom-tab-bar { padding: 6px 8px 10px; }
+  body { padding-bottom: 70px; }
+  .info-bar { flex-direction: column; align-items: stretch; }
+  .video-controls { justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- JOIN SCREEN -->
+<div id="joinScreen">
+  <div class="join-card">
+    <div class="join-brand"><div class="join-brand-name">STREAMVERSE PRO</div><div class="studio-badge" style="margin-top:4px;">LIVE STUDIO</div></div>
+    <div style="margin:16px 0 8px;"><span class="live-pulse" style="display:inline-block; width:10px; height:10px; background:red; border-radius:50%; animation:pulse 1s infinite;"></span> <span id="joinViewerCount">0 watching</span></div>
+    <h1 style="font-size:1.8rem;">Join the <em>broadcast</em></h1>
+    <label style="display:block; margin:12px 0 8px;">Your Name</label>
+    <input class="name-field" id="joinName" placeholder="e.g. Alex" maxlength="40">
+    <button class="join-btn" onclick="doJoin()"><i class="fas fa-sign-in-alt"></i> Join Stream</button>
+    <div style="margin:16px 0;"><hr style="border-color:var(--gold-border);"></div>
+    <button class="guest-btn" onclick="doGuest()"><i class="fas fa-user-astronaut"></i> Continue as Guest</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none;">
+  <header class="studio-header">
+    <div class="logo"><i class="fas fa-broadcast-tower"></i><span class="brand-text">STREAMVERSE PRO</span><div class="studio-badge"><i class="fas fa-microchip"></i> STUDIO</div></div>
+    <div class="profile-area"><div class="profile-card" onclick="changeName()"><img src="https://i.pravatar.cc/100?img=28" alt="avatar"><span id="userAvatarName">User</span></div><button class="theme-toggle" id="themeToggle"><i class="fas fa-sun"></i></button></div>
+  </header>
+
+  <!-- TAB PANELS -->
+  <div id="panel-home" class="tab-panel active-panel">
+    <section class="hero-studio"><div class="hero-content"><h1>Professional Broadcast Studio</h1><div class="hero-tagline"><i class="fas fa-video"></i> Ultra-low latency <i class="fas fa-chart-line"></i> Pro Analytics</div><button class="btn-gold" onclick="switchTab('live')"><i class="fas fa-play-circle"></i> Go to Live Feed</button></div></section>
+    <div class="section-container"><div class="section-title"><i class="fas fa-fire" style="color:var(--gold);"></i> Live Channels</div><div class="cards-grid"><div class="broadcast-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=600"><div class="live-tag">LIVE</div></div><div class="card-content"><h3>Global News</h3><p>24/7 breaking news</p></div></div><div class="broadcast-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?w=600"><div class="live-tag">PREMIERE</div></div><div class="card-content"><h3>Cinema 4K</h3><p>Blockbusters</p></div></div><div class="broadcast-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1517602302552-471fe67acf66?w=600"><div class="live-tag">ESPORTS</div></div><div class="card-content"><h3>Pro Arena</h3><p>Global tournaments</p></div></div></div></div>
+    <div class="section-container"><div class="section-title"><i class="fas fa-tv"></i> Studio Monitors</div><div class="tv-channel-grid"><div class="channel-item"><img src="https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=600"><div class="channel-badge">SPORTS 4K</div></div><div class="channel-item"><img src="https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600"><div class="channel-badge">NAT GEO</div></div></div></div>
+  </div>
+
+  <div id="panel-live" class="tab-panel">
+    <div class="live-layout">
+      <section class="video-section">
+        <div class="player-outer" id="playerOuter">
+          <video id="player" playsinline controls autoplay></video>
+          <div class="hud-tl"><div class="hud-live-chip" id="hudChip"><span class="hud-live-dot"></span><span id="hudChipTxt">OFFLINE</span></div></div>
+          <div class="hud-tr"><div class="hud-viewer-chip"><i class="fas fa-eye"></i> <span id="hudViewers">0</span></div></div>
+          <div class="hud-bl"><div class="hud-title" id="hudTitle">—</div></div>
+          <div class="waiting-overlay" id="waitingOverlay"><div><i class="fas fa-broadcast-tower" style="font-size:2rem;"></i></div><div class="w-title">Waiting for Broadcast</div><div class="w-sub">Broadcaster will start soon.</div><button class="w-play-btn" onclick="tryPlay()" style="background:var(--gold); border:none; padding:8px 20px; border-radius:30px;"><i class="fas fa-play"></i> Tap to Play</button></div>
+        </div>
+        <div class="info-bar">
+          <div><div class="ib-title" id="ibTitle">—</div><div class="ib-sub" id="ibSub">Waiting for stream</div></div>
+          <div class="video-controls">
+            <div class="control-icon" id="cameraToggleBtn" onclick="toggleCamera()"><i class="fas fa-camera"></i> <span id="cameraBtnText">Camera View</span></div>
+            <div class="control-icon" onclick="requestFullscreen()"><i class="fas fa-expand"></i> Fullscreen</div>
+          </div>
+          <div class="ib-stats"><div class="ib-stat"><div class="ib-stat-val" id="durVal">—</div><div class="ib-stat-label">Duration</div></div><div class="ib-stat"><div class="ib-stat-val green" id="vcVal">0</div><div class="ib-stat-label">Viewers</div></div><button class="reconnect-btn" onclick="manualReconnect()" style="background:var(--surface2); border:none; padding:8px 12px; border-radius:30px;"><i class="fas fa-sync-alt"></i> Reconnect</button></div>
+        </div>
+      </section>
+      <aside class="chat-panel"><div class="chat-header"><div class="chat-title"><i class="fas fa-comments"></i> Live Chat</div><div class="chat-badge" id="chatBadge">0</div></div><div class="chat-msgs" id="chatMsgs"></div><div class="chat-input-row"><input class="chat-input" id="chatInput" placeholder="Say something..."><button class="chat-send" onclick="sendChat()"><i class="fas fa-paper-plane"></i></button></div></aside>
+    </div>
+  </div>
+
+  <div id="panel-pro" class="tab-panel">
+    <div class="pro-dashboard">
+      <div class="pro-card"><div class="pro-title"><i class="fas fa-microchip"></i> Professional Control Room</div><div class="stream-stats"><div class="stat-item"><i class="fas fa-chart-simple"></i> <span id="proBitrate">7.8</span> Mbps</div><div class="stat-item"><i class="fas fa-clock"></i> Uptime: <span id="proUptime">00:00:00</span></div><div class="stat-item"><i class="fas fa-tachometer-alt"></i> CPU: 12%</div></div><div class="bitrate-meter"><div class="bitrate-fill"></div></div><div class="audio-wave"><span></span><span></span><span></span><span></span></div></div>
+      <div class="pro-card"><div class="pro-title"><i class="fas fa-chart-line"></i> Stream Health Monitor</div><div>📡 Packet Loss: <span class="glow-text">0.08%</span> &nbsp; Jitter: 1.8ms</div><div>🎥 Framerate: 60fps | Keyframe: 2s</div><div style="margin-top:12px;"><i class="fas fa-shield-alt"></i> Encrypted RTMP | SRT ready</div></div>
+    </div>
+  </div>
+
+  <div class="bottom-tab-bar">
+    <button class="tab-item" data-tab="home"><i class="fas fa-home"></i><span>Home</span></button>
+    <button class="tab-item" data-tab="live"><i class="fas fa-video"></i><span>Live</span></button>
+    <button class="tab-item" data-tab="pro"><i class="fas fa-briefcase"></i><span>Pro Studio</span></button>
+  </div>
+</div>
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+// ========== FULL CAMERA VIEW + STREAMING ==========
+let ws = null, peer = null, viewerId = null, myName = '';
+let reconnectTimer = null, durInterval = null;
+let broadcastStartTime = null;
+let cameraActive = false;
+let cameraStream = null;
+let remoteStream = null; // store original remote stream
+
+const $ = id => document.getElementById(id);
+
+// --- Join Logic ---
+function doJoin() { let v = $('joinName').value.trim(); if (!v) { showToast('Enter name', 'error'); return; } myName = v; enterApp(); }
+function doGuest() { myName = `Guest${Math.floor(Math.random()*9000)+1000}`; enterApp(); }
+function enterApp() {
+  $('joinScreen').style.display = 'none';
+  $('app').style.display = 'block';
+  $('userAvatarName').innerText = myName;
+  connectSocket();
+  showToast(`Welcome, ${myName}!`, 'gold');
+}
+function changeName() { let n = prompt('New name:', myName); if (n && n.trim()) { myName = n.trim(); $('userAvatarName').innerText = myName; if (ws && ws.readyState===WebSocket.OPEN) ws.send(JSON.stringify({type:'set-name', name:myName})); showToast(`Name changed to ${myName}`, 'green'); } }
+
+// --- WebRTC (original remote stream) ---
+function closePeer() { if(peer){ peer.close(); peer=null; } }
+function buildPeer() { closePeer(); peer = new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]}); peer.ontrack = e => { remoteStream = e.streams[0]; if(!cameraActive) $('player').srcObject = remoteStream; hideOverlay(); tryPlay(); }; peer.onicecandidate = ({candidate}) => { if(candidate && ws?.readyState===WebSocket.OPEN) ws.send(JSON.stringify({type:'signal',candidate})); }; return peer; }
+async function handleSignal(msg) { try { if(msg.description?.type==='offer') { let pc = buildPeer(); await pc.setRemoteDescription(msg.description); let ans = await pc.createAnswer(); await pc.setLocalDescription(ans); ws.send(JSON.stringify({type:'signal',description:pc.localDescription})); } if(msg.candidate && peer) await peer.addIceCandidate(msg.candidate); } catch(e){} }
+let viewerCount = 0;
+function updateStreamStatus(msg) {
+  viewerCount = msg.viewerCount || 0;
+  $('hudViewers').innerText = viewerCount; $('vcVal').innerText = viewerCount; $('joinViewerCount').innerText = `${viewerCount} watching`;
+  let title = msg.broadcastTitle || 'Live Stream';
+  $('hudTitle').innerText = title; $('ibTitle').innerText = title;
+  if(msg.broadcastActive) {
+    $('hudChip').classList.add('live'); $('hudChipTxt').innerText = 'LIVE'; $('ibSub').innerText = 'Stream live now'; $('playerOuter').classList.add('is-live');
+    if(msg.broadcastStartedAt && !broadcastStartTime) { broadcastStartTime = msg.broadcastStartedAt; startDur(broadcastStartTime); }
+  } else { $('hudChip').classList.remove('live'); $('hudChipTxt').innerText = 'OFFLINE'; $('ibSub').innerText = 'Offline'; $('playerOuter').classList.remove('is-live'); stopDur(); closePeer(); if(!cameraActive) $('player').srcObject = null; showOverlay('Offline', 'Broadcaster is offline', false); }
+}
+function startDur(t) { clearInterval(durInterval); durInterval = setInterval(()=>{ let s = Math.floor((Date.now()-t)/1000); let h=Math.floor(s/3600), m=String(Math.floor((s%3600)/60)).padStart(2,'0'), sec=String(s%60).padStart(2,'0'); $('durVal').innerText = h?`${h}:${m}:${sec}`:`${m}:${sec}`; },1000); }
+function stopDur() { clearInterval(durInterval); $('durVal').innerText = '—'; }
+function showOverlay(title,sub,play) { $('wTitle').innerText = title; $('wSub').innerText = sub; $('waitingOverlay').classList.remove('hidden'); }
+function hideOverlay() { $('waitingOverlay').classList.add('hidden'); }
+function tryPlay() { $('player').play().catch(()=>showOverlay('Tap to Play','Allow autoplay',true)); }
+
+function connectSocket() {
+  let proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}`);
+  ws.onopen = () => ws.send(JSON.stringify({type:'register',role:'viewer'}));
+  ws.onmessage = async evt => { let msg; try{ msg=JSON.parse(evt.data); }catch(e){return;}
+    switch(msg.type){
+      case 'registered': viewerId = msg.viewerId; ws.send(JSON.stringify({type:'set-name',name:myName})); updateStreamStatus(msg); if(msg.chatHistory) msg.chatHistory.forEach(addChat); break;
+      case 'stream-status': updateStreamStatus(msg); break;
+      case 'signal': await handleSignal(msg); break;
+      case 'chat': addChat(msg); break;
+      case 'error': showToast(msg.error,'error'); break;
+    }
+  };
+  ws.onclose = () => { closePeer(); clearTimeout(reconnectTimer); reconnectTimer = setTimeout(connectSocket,2000); };
+}
+function manualReconnect() { if(ws) ws.close(); else connectSocket(); showToast('Reconnecting...','info'); }
+
+// --- Camera View (Full Camera) ---
+async function toggleCamera() {
+  if (cameraActive) {
+    // stop camera, revert to remote stream if exists
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(track => track.stop());
+      cameraStream = null;
+    }
+    cameraActive = false;
+    if (remoteStream) $('player').srcObject = remoteStream;
+    else $('player').srcObject = null;
+    $('cameraBtnText').innerText = "Camera View";
+    showToast("Camera view disabled, back to broadcast", "info");
+  } else {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      cameraStream = stream;
+      $('player').srcObject = stream;
+      cameraActive = true;
+      $('cameraBtnText').innerHTML = "<i class='fas fa-stop'></i> Stop Camera";
+      showToast("📷 Camera view active – you see your own feed", "gold");
+    } catch (err) {
+      showToast("Camera access denied or not available", "error");
+      console.error(err);
+    }
+  }
+}
+
+function requestFullscreen() {
+  const elem = $('playerOuter');
+  if (elem.requestFullscreen) elem.requestFullscreen();
+  else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+}
+
+// --- Chat ---
+function addChat(m) { let isMe = m.from === viewerId, isBr = m.role === 'broadcaster'; let el = document.createElement('div'); el.className = `chat-msg${isBr?' broadcaster':isMe?' mine':''}`; let t = new Date(m.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); el.innerHTML = `<div class="msg-head"><span><span class="msg-name ${isBr?'host':isMe?'mine':''}">${m.name}${isMe?' (you)':''}</span>${isBr?'<span class="msg-host-tag">HOST</span>':''}</span><span class="msg-time">${t}</span></div>${m.text}`; $('chatMsgs').appendChild(el); $('chatMsgs').scrollTop = $('chatMsgs').scrollHeight; let badge = $('chatBadge'); badge.innerText = parseInt(badge.innerText||0)+1; }
+function sendChat() { let t = $('chatInput').value.trim(); if(!t || !ws || ws.readyState!==WebSocket.OPEN) return; ws.send(JSON.stringify({type:'chat',text:t})); $('chatInput').value = ''; }
+
+// --- Toast & helpers ---
+function showToast(msg, type) { let t = document.createElement('div'); t.className=`toast`; t.innerHTML = `<i class="fas ${type==='error'?'fa-exclamation-triangle':'fa-info-circle'}"></i> ${msg}`; $('toastStack').appendChild(t); setTimeout(()=>t.remove(),3000); }
+
+// --- Tab switching ---
+function switchTab(tabId) { document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active-panel')); $(`panel-${tabId}`).classList.add('active-panel'); document.querySelectorAll('.tab-item').forEach(btn=>btn.classList.remove('active')); document.querySelector(`.tab-item[data-tab="${tabId}"]`).classList.add('active'); }
+document.querySelectorAll('.tab-item').forEach(btn=>btn.addEventListener('click',()=>switchTab(btn.dataset.tab)));
+
+// --- Pro metrics & Theme ---
+setInterval(()=>{ if($('proBitrate')) $('proBitrate').innerText = (7.2+Math.random()*2.2).toFixed(1); let upt = Math.floor((Date.now()-(broadcastStartTime||Date.now()))/1000); let hh=Math.floor(upt/3600), mm=String(Math.floor((upt%3600)/60)).padStart(2,'0'), ss=String(upt%60).padStart(2,'0'); if($('proUptime')) $('proUptime').innerText = hh?`${hh}:${mm}:${ss}`:`${mm}:${ss}`; }, 3000);
+const themeToggle = $('themeToggle'); let dark=true; themeToggle.onclick=()=>{ dark=!dark; document.documentElement.style.setProperty('--bg-deep', dark?'#0a0e14':'#f5f5f7'); document.documentElement.style.setProperty('--text', dark?'#f0ece0':'#111'); themeToggle.innerHTML = dark?'<i class="fas fa-sun"></i>':'<i class="fas fa-moon"></i>'; };
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter') sendChat();});
+
+window.toggleCamera = toggleCamera;
+window.requestFullscreen = requestFullscreen;
+window.doJoin=doJoin; window.doGuest=doGuest; window.changeName=changeName; window.manualReconnect=manualReconnect; window.sendChat=sendChat; window.switchTab=switchTab;
+</script>
+</body>
+</html>

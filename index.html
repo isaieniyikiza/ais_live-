@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>STREAMVERSE PRO · Mobile Broadcast Studio</title>
+    <!-- Google Fonts + Font Awesome 6 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ===== PROFESSIONAL DARK THEME (BROADCAST GRADE) ===== */
+        :root {
+            --bg-deep: #0a0a0a;
+            --bg-surface: #111111;
+            --bg-card: #1a1a1a;
+            --accent-primary: #e50914;
+            --accent-secondary: #ff4d4d;
+            --accent-gold: #ffcc00;
+            --gradient-brand: linear-gradient(135deg, #e50914, #ff4d4d, #ffcc00);
+            --text-primary: #ffffff;
+            --text-dim: #b0b0b0;
+            --border-glow: rgba(229,9,20,0.4);
+            --shadow-elevated: 0 25px 40px -12px rgba(0,0,0,0.6);
+            --transition-smooth: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            --tab-active-glow: 0 0 12px rgba(229,9,20,0.6);
+        }
+
+        body {
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: 'Inter', system-ui, sans-serif;
+            line-height: 1.5;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 78px; /* space for bottom tab bar */
+        }
+
+        /* ===== STICKY HEADER ===== */
+        .studio-header {
+            position: sticky;
+            top: 0;
+            z-index: 110;
+            background: rgba(10, 10, 10, 0.92);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--accent-primary);
+            padding: 0.7rem 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+        .logo i {
+            color: var(--accent-primary);
+            font-size: 1.3rem;
+        }
+        .brand-text {
+            background: var(--gradient-brand);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 1.2rem;
+        }
+        .studio-badge {
+            background: rgba(229,9,20,0.15);
+            padding: 4px 12px;
+            border-radius: 60px;
+            font-size: 0.6rem;
+            font-weight: 600;
+            border-left: 2px solid var(--accent-gold);
+        }
+        .profile-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .profile-card {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            padding: 4px 12px 4px 6px;
+            border-radius: 60px;
+            border: 1px solid var(--accent-primary);
+        }
+        .profile-card img {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1.5px solid var(--accent-gold);
+        }
+        .profile-card span {
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--accent-gold);
+            padding: 6px;
+            border-radius: 50%;
+            transition: 0.2s;
+            min-width: 40px;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== TAB BAR (PROFESSIONAL BOTTOM NAVIGATION) ===== */
+        .bottom-tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(10, 10, 10, 0.96);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(229, 9, 20, 0.4);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 12px 12px;
+            z-index: 120;
+            box-shadow: 0 -8px 25px rgba(0,0,0,0.4);
+        }
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            font-weight: 600;
+            transition: var(--transition-smooth);
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 40px;
+            width: 25%;
+            font-family: 'Inter', sans-serif;
+        }
+        .tab-item i {
+            font-size: 1.6rem;
+            transition: transform 0.2s ease;
+        }
+        .tab-item.active {
+            color: var(--accent-primary);
+            background: rgba(229,9,20,0.15);
+            text-shadow: 0 0 6px rgba(229,9,20,0.5);
+        }
+        .tab-item.active i {
+            transform: translateY(-2px);
+            filter: drop-shadow(0 0 5px var(--accent-primary));
+        }
+        .tab-item:active i {
+            transform: scale(0.92);
+        }
+
+        /* Tab panels */
+        .tab-panel {
+            display: none;
+            animation: panelFade 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .tab-panel.active-panel {
+            display: block;
+        }
+        @keyframes panelFade {
+            from { opacity: 0; transform: translateX(8px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero-studio {
+            min-height: 65vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: radial-gradient(circle at 20% 30%, rgba(229,9,20,0.25), #000000 85%),
+                        url('https://images.unsplash.com/photo-1601944179066-29786cb9d32a?auto=format&fit=crop&w=1400&q=80');
+            background-size: cover;
+            background-position: center;
+            padding: 2rem 1rem;
+            border-radius: 0 0 32px 32px;
+            margin-bottom: 1rem;
+        }
+        .hero-content h1 {
+            font-size: clamp(2rem, 8vw, 4.2rem);
+            font-weight: 800;
+            background: var(--gradient-brand);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.8rem;
+        }
+        .hero-tagline {
+            font-size: clamp(0.9rem, 4vw, 1.2rem);
+            margin: 1rem 0 1.5rem;
+            color: var(--text-dim);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+        .btn-live {
+            background: var(--gradient-brand);
+            border: none;
+            padding: 0.9rem 1.8rem;
+            font-weight: 700;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 18px rgba(229,9,20,0.4);
+        }
+        .btn-live:active { transform: scale(0.96); }
+
+        /* ===== CARDS & CHANNELS (ANIMATED) ===== */
+        .section-container {
+            padding: 1.5rem 4% 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .section-title {
+            font-size: clamp(1.3rem, 6vw, 1.8rem);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 5px solid var(--accent-primary);
+            padding-left: 1rem;
+        }
+        .cards-grid, .tv-channel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+        .broadcast-card, .channel-item {
+            background: var(--bg-card);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+            border: 1px solid rgba(229,9,20,0.2);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transform: translateY(0px);
+        }
+        .broadcast-card:active, .channel-item:active {
+            transform: scale(0.98);
+        }
+        .broadcast-card:hover, .channel-item:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 12px 28px rgba(229,9,20,0.3);
+        }
+        .card-img {
+            position: relative;
+            height: 170px;
+            overflow: hidden;
+        }
+        .card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .broadcast-card:hover .card-img img {
+            transform: scale(1.05);
+        }
+        .live-tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--accent-primary);
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.65rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            animation: softPulse 1.5s infinite;
+        }
+        @keyframes softPulse {
+            0% { opacity: 0.85; box-shadow: 0 0 0 0 rgba(229,9,20,0.4);}
+            70% { opacity: 1; box-shadow: 0 0 0 8px rgba(229,9,20,0);}
+            100% { opacity: 0.85; box-shadow: 0 0 0 0 rgba(229,9,20,0);}
+        }
+        .card-content { padding: 1.2rem; }
+        .card-content h3 {
+            font-size: 1.2rem;
+            background: var(--gradient-brand);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .channel-item img {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            border-radius: 18px;
+            border: 2px solid transparent;
+            transition: 0.2s;
+        }
+        .channel-badge {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(6px);
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        /* ===== LIVE MONITOR (VIDEO) ===== */
+        .studio-monitor {
+            background: var(--bg-surface);
+            border-radius: 28px;
+            margin: 1rem 4% 1.5rem;
+            padding: 1.2rem;
+            border: 1px solid var(--accent-primary);
+            box-shadow: 0 20px 35px -12px black;
+        }
+        .monitor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 1.2rem;
+        }
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(229,9,20,0.2);
+            padding: 5px 16px;
+            border-radius: 60px;
+        }
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            animation: pulseAnim 0.9s infinite;
+        }
+        @keyframes pulseAnim {
+            0% { opacity: 0.4; transform: scale(0.8);}
+            100% { opacity: 1; transform: scale(1.3);}
+        }
+        .viewer-count {
+            background: #000000aa;
+            backdrop-filter: blur(4px);
+            padding: 5px 14px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        .video-frame {
+            border-radius: 20px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 0 0 2px var(--accent-primary);
+        }
+        video { width: 100%; display: block; max-height: 55vh; object-fit: contain; }
+
+        /* ===== PROFESSIONAL TAB (ENHANCED STUDIO) ===== */
+        .pro-dashboard {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding: 1rem 4% 1.5rem;
+        }
+        .pro-card {
+            background: var(--bg-card);
+            border-radius: 28px;
+            padding: 1.4rem;
+            border-left: 4px solid var(--accent-gold);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+        .pro-card:hover { transform: translateY(-3px); }
+        .pro-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .pro-title i { color: var(--accent-gold); }
+        .stream-stats {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .stat-item {
+            background: rgba(0,0,0,0.4);
+            padding: 10px 16px;
+            border-radius: 20px;
+            text-align: center;
+            flex: 1;
+        }
+        .bitrate-meter {
+            height: 8px;
+            background: #2c2c2c;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+        .bitrate-fill {
+            width: 68%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-gold));
+            border-radius: 8px;
+            animation: bitrateWave 2s ease infinite alternate;
+        }
+        @keyframes bitrateWave {
+            0% { width: 62%; opacity: 0.9; }
+            100% { width: 78%; opacity: 1; }
+        }
+        .advanced-slider {
+            width: 100%;
+            margin: 12px 0;
+        }
+        .glow-text {
+            background: var(--gradient-brand);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: bold;
+        }
+        .audio-wave {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            justify-content: center;
+        }
+        .audio-wave span {
+            width: 5px;
+            height: 20px;
+            background: var(--accent-primary);
+            border-radius: 4px;
+            animation: audioBounce 0.8s infinite alternate;
+        }
+        .audio-wave span:nth-child(2) { animation-delay: 0.2s; height: 32px; }
+        .audio-wave span:nth-child(3) { animation-delay: 0.4s; height: 24px; }
+        .audio-wave span:nth-child(4) { animation-delay: 0.1s; height: 28px; }
+        @keyframes audioBounce {
+            from { height: 10px; opacity: 0.5; }
+            to { height: 35px; opacity: 1; }
+        }
+
+        /* floating animated background accent */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.2;
+        }
+        .animated-bg::before {
+            content: "";
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(229,9,20,0.15) 0%, transparent 70%);
+            animation: slowDrift 28s infinite linear;
+        }
+        @keyframes slowDrift {
+            0% { transform: translate(0%, 0%) rotate(0deg);}
+            100% { transform: translate(-20%, -20%) rotate(360deg);}
+        }
+
+        /* responsiveness */
+        @media (max-width: 640px) {
+            .profile-card span { display: none; }
+            .tab-item i { font-size: 1.4rem; }
+            .tab-item { font-size: 0.65rem; }
+            .bottom-tab-bar { padding: 6px 8px 10px; }
+            body { padding-bottom: 70px; }
+        }
+        .studio-footer-note {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .main-footer {
+            text-align: center;
+            padding: 1rem;
+            background: #050505;
+            font-size: 0.7rem;
+            color: #888;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+<div class="animated-bg"></div>
+
+<!-- HEADER -->
+<header class="studio-header">
+    <div class="logo">
+        <i class="fas fa-broadcast-tower"></i>
+        <span class="brand-text">STREAMVERSE PRO</span>
+        <div class="studio-badge"><i class="fas fa-microchip"></i> STUDIO</div>
+    </div>
+    <div class="profile-area">
+        <div class="profile-card">
+            <img src="https://i.pravatar.cc/100?img=28" alt="producer">
+            <span>Isaie Pro</span>
+        </div>
+        <button class="theme-toggle" id="themeToggle"><i class="fas fa-sun"></i></button>
+    </div>
+</header>
+
+<!-- TAB PANELS -->
+<div id="panel-home" class="tab-panel active-panel">
+    <!-- Hero + Cards + TV channels -->
+    <section class="hero-studio">
+        <div class="hero-content">
+            <h1>Professional Broadcast Studio</h1>
+            <div class="hero-tagline">
+                <i class="fas fa-video" style="color: var(--accent-primary);"></i> Ultra-low latency
+                <i class="fas fa-chart-line"></i> Pro Analytics
+            </div>
+            <button class="btn-live" id="heroLiveBtn"><i class="fas fa-play-circle"></i> Go to Live Feed</button>
+        </div>
+    </section>
+
+    <div class="section-container">
+        <div class="section-title"><i class="fas fa-fire" style="color: var(--accent-primary);"></i> Live Channels</div>
+        <div class="cards-grid">
+            <div class="broadcast-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=600" alt="news"><div class="live-tag"><i class="fas fa-circle" style="font-size: 0.4rem;"></i> LIVE</div></div><div class="card-content"><h3>Global News Network</h3><p>24/7 breaking news · Studio telecast</p></div></div>
+            <div class="broadcast-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?w=600" alt="cinema"><div class="live-tag"><i class="fas fa-star"></i> PREMIERE</div></div><div class="card-content"><h3>Cinema 4K</h3><p>Blockbusters & exclusive screenings</p></div></div>
+            <div class="broadcast-card"><div class="card-img"><img src="https://images.unsplash.com/photo-1517602302552-471fe67acf66?w=600" alt="esports"><div class="live-tag"><i class="fas fa-gamepad"></i> ESPORTS</div></div><div class="card-content"><h3>Pro Arena</h3><p>Global tournaments · Live commentary</p></div></div>
+        </div>
+    </div>
+
+    <div class="section-container">
+        <div class="section-title"><i class="fas fa-tv"></i> Studio Monitors</div>
+        <div class="tv-channel-grid">
+            <div class="channel-item"><img src="https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=600" alt="sports"><div class="channel-badge"><i class="fas fa-futbol"></i> SPORTS 4K</div></div>
+            <div class="channel-item"><img src="https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600" alt="nature"><div class="channel-badge"><i class="fas fa-globe"></i> NAT GEO</div></div>
+            <div class="channel-item"><img src="https://images.unsplash.com/photo-1593784991095-a205069470b6?w=600" alt="music"><div class="channel-badge"><i class="fas fa-headphones"></i> MUSIC LIVE</div></div>
+        </div>
+    </div>
+</div>
+
+<div id="panel-live" class="tab-panel">
+    <div class="studio-monitor" id="liveMonitor">
+        <div class="monitor-header">
+            <div class="live-indicator"><div class="pulse-dot"></div><span style="font-weight: 700;">LIVE FEED</span></div>
+            <div class="viewer-count"><i class="fas fa-eye"></i> <span id="viewerCount">2.8K</span> watching</div>
+        </div>
+        <div class="video-frame">
+            <video id="video" autoplay playsinline controls muted></video>
+        </div>
+        <div class="studio-footer-note">
+            <span><i class="fas fa-microphone"></i> Studio audio</span>
+            <span><i class="fas fa-waveform"></i> 12 Mbps</span>
+            <span><i class="fas fa-clock"></i> Low latency</span>
+        </div>
+    </div>
+    <div style="text-align: center; margin: 0.5rem 0 1.5rem; font-size: 0.7rem; color: var(--accent-gold);"><i class="fas fa-sync-alt"></i> WebSocket stream active</div>
+</div>
+
+<div id="panel-pro" class="tab-panel">
+    <div class="pro-dashboard">
+        <div class="pro-card">
+            <div class="pro-title"><i class="fas fa-microchip"></i> Professional Control Room</div>
+            <div class="stream-stats">
+                <div class="stat-item"><i class="fas fa-chart-simple"></i> <span id="proBitrate">8.2</span> Mbps</div>
+                <div class="stat-item"><i class="fas fa-clock"></i> Uptime: <span id="proUptime">00:00:00</span></div>
+                <div class="stat-item"><i class="fas fa-tachometer-alt"></i> CPU: 14%</div>
+            </div>
+            <div class="bitrate-meter"><div class="bitrate-fill"></div></div>
+            <div class="audio-wave"><span></span><span></span><span></span><span></span></div>
+            <div class="advanced-slider"><label>Encoder Preset: <span class="glow-text">UltraFast+</span></label><input type="range" min="1" max="100" value="72" disabled style="width:100%; margin-top: 8px;"></div>
+            <p style="margin-top: 12px;"><i class="fas fa-check-circle" style="color:var(--accent-gold);"></i> Professional RTMP Ingest ready · SRT support</p>
+        </div>
+        <div class="pro-card">
+            <div class="pro-title"><i class="fas fa-chart-line"></i> Stream Health Monitor</div>
+            <div>📡 Packet Loss: <span class="glow-text">0.12%</span> &nbsp;|&nbsp; Jitter: 2ms</div>
+            <div>🎥 Framerate: 60fps | Keyframe interval: 2s</div>
+            <div style="margin-top: 12px;"><i class="fas fa-cog"></i> Advanced Audio: Dolby Atmos ready</div>
+            <button class="btn-live" style="margin-top: 14px; background: #222; padding: 6px 12px; font-size: 0.7rem;" id="simulateProMetrics"><i class="fas fa-chart-simple"></i> Refresh Metrics</button>
+        </div>
+        <div class="pro-card">
+            <div class="pro-title"><i class="fas fa-shield-alt"></i> Studio Security & Analytics</div>
+            <div>🔒 Encrypted Stream | CDN Edge ready</div>
+            <div>📊 Today's viewers: <span id="dailyViewers">12.4K</span> | Peak: 18.2K</div>
+            <div class="bitrate-meter" style="margin-top: 8px;"><div style="width:94%; height:100%; background: var(--accent-gold); border-radius: 8px;"></div></div>
+        </div>
+    </div>
+</div>
+
+<!-- BOTTOM TAB BAR (PROFESSIONAL TAB ICON ADDED - THIRD PROGRAM) -->
+<div class="bottom-tab-bar">
+    <button class="tab-item" data-tab="home"><i class="fas fa-home"></i><span>Home</span></button>
+    <button class="tab-item" data-tab="live"><i class="fas fa-video"></i><span>Live</span></button>
+    <button class="tab-item" data-tab="pro"><i class="fas fa-briefcase"></i><span>Pro Studio</span></button>
+</div>
+
+<footer class="main-footer">
+    <p><i class="fas fa-copyright"></i> 2026 STREAMVERSE PRO · Next-Gen Mobile Broadcast | WebSocket: ws://localhost:8080</p>
+</footer>
+
+<script>
+    // ---------- WEBSOCKET + VIDEO (real mobile streaming) ----------
+    let ws;
+    const videoElement = document.getElementById("video");
+    function connectWebSocket() {
+        try {
+            ws = new WebSocket("ws://localhost:8080");
+            ws.onmessage = (event) => {
+                const blob = new Blob([event.data], { type: "video/webm" });
+                videoElement.src = URL.createObjectURL(blob);
+            };
+            ws.onerror = () => console.log("WebSocket demo mode (server offline)");
+        } catch(e) { console.log("WebSocket not available"); }
+    }
+    connectWebSocket();
+
+    // Viewer counter animation + increment
+    let liveViewers = 2850;
+    const viewerSpan = document.getElementById("viewerCount");
+    function updateViewerCount() {
+        if (viewerSpan) {
+            let fluctuation = Math.floor(Math.random() * 35) - 12;
+            let newCount = liveViewers + fluctuation;
+            if (newCount < 900) newCount = 900;
+            if (newCount > 7200) newCount = 7200;
+            liveViewers = newCount;
+            viewerSpan.innerText = liveViewers.toLocaleString();
+            // animated number bounce
+            viewerSpan.style.transform = "scale(1.1)";
+            setTimeout(() => { if(viewerSpan) viewerSpan.style.transform = ""; }, 200);
+        }
+    }
+    setInterval(updateViewerCount, 8000);
+    
+    // Professional tab dynamic metrics (increase animation realism)
+    let uptimeSeconds = 0;
+    const proBitrateSpan = document.getElementById("proBitrate");
+    const uptimeSpan = document.getElementById("proUptime");
+    const dailySpan = document.getElementById("dailyViewers");
+    setInterval(() => {
+        uptimeSeconds++;
+        let hrs = Math.floor(uptimeSeconds / 3600);
+        let mins = Math.floor((uptimeSeconds % 3600) / 60);
+        let secs = uptimeSeconds % 60;
+        if(uptimeSpan) uptimeSpan.innerText = `${hrs.toString().padStart(2,'0')}:${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+        if(proBitrateSpan) {
+            let fakeBit = (7.2 + Math.random() * 2.5).toFixed(1);
+            proBitrateSpan.innerText = fakeBit;
+        }
+        if(dailySpan) {
+            let newDaily = (11.8 + Math.random() * 1.2).toFixed(1);
+            dailySpan.innerText = newDaily + "K";
+        }
+    }, 4000);
+    document.getElementById("simulateProMetrics")?.addEventListener("click", () => {
+        alert("📡 Professional metrics refreshed: SRT stream health optimal, bitrate adaptive.");
+    });
+
+    // ---------- TAB SWITCHING LOGIC (Professional tab icon active) ----------
+    const panels = {
+        home: document.getElementById("panel-home"),
+        live: document.getElementById("panel-live"),
+        pro: document.getElementById("panel-pro")
+    };
+    const tabBtns = document.querySelectorAll(".tab-item");
+    function switchTab(tabId) {
+        Object.keys(panels).forEach(id => {
+            panels[id].classList.remove("active-panel");
+        });
+        panels[tabId].classList.add("active-panel");
+        tabBtns.forEach(btn => {
+            btn.classList.remove("active");
+            if(btn.getAttribute("data-tab") === tabId) {
+                btn.classList.add("active");
+            }
+        });
+        // additional animation: if live tab, refresh viewer counter style
+        if(tabId === "live") {
+            const monitor = document.querySelector("#panel-live .studio-monitor");
+            if(monitor) monitor.style.animation = "none";
+            setTimeout(() => { if(monitor) monitor.style.animation = ""; }, 10);
+        }
+    }
+    tabBtns.forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            const tab = btn.getAttribute("data-tab");
+            if(tab) switchTab(tab);
+        });
+    });
+    // Hero button scroll to live tab and smooth scroll to monitor
+    function goToLiveAndMonitor() {
+        switchTab("live");
+        setTimeout(() => {
+            const monitorEl = document.getElementById("liveMonitor");
+            if(monitorEl) monitorEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 100);
+    }
+    document.getElementById("heroLiveBtn")?.addEventListener("click", goToLiveAndMonitor);
+    window.scrollToLiveMonitor = goToLiveAndMonitor;
+    
+    // ---------- THEME TOGGLE (persistent) ----------
+    const themeToggleBtn = document.getElementById("themeToggle");
+    const setTheme = (isDark) => {
+        if (isDark) {
+            document.documentElement.style.setProperty('--bg-deep', '#0a0a0a');
+            document.documentElement.style.setProperty('--bg-surface', '#111111');
+            document.documentElement.style.setProperty('--bg-card', '#1a1a1a');
+            document.documentElement.style.setProperty('--text-primary', '#ffffff');
+            document.documentElement.style.setProperty('--text-dim', '#b0b0b0');
+            themeToggleBtn.innerHTML = '<i class="fas fa-sun"></i>';
+        } else {
+            document.documentElement.style.setProperty('--bg-deep', '#f5f5f7');
+            document.documentElement.style.setProperty('--bg-surface', '#ffffff');
+            document.documentElement.style.setProperty('--bg-card', '#ffffff');
+            document.documentElement.style.setProperty('--text-primary', '#111111');
+            document.documentElement.style.setProperty('--text-dim', '#4a4a4a');
+            themeToggleBtn.innerHTML = '<i class="fas fa-moon"></i>';
+        }
+        localStorage.setItem('streamverseTheme', isDark ? 'dark' : 'light');
+    };
+    const savedTheme = localStorage.getItem('streamverseTheme');
+    if (savedTheme === 'light') setTheme(false);
+    else setTheme(true);
+    themeToggleBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.style.getPropertyValue('--bg-deep').trim() === '#0a0a0a';
+        setTheme(!isDark);
+    });
+
+    // Intersection Observer + entrance animations
+    const animatedElements = document.querySelectorAll('.broadcast-card, .channel-item, .pro-card, .studio-monitor');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = "1";
+                entry.target.style.transform = "translateY(0)";
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1 });
+    animatedElements.forEach(el => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(18px)";
+        el.style.transition = "opacity 0.45s ease, transform 0.45s ease";
+        observer.observe(el);
+    });
+    window.addEventListener('load', () => {
+        animatedElements.forEach(el => {
+            if (el.getBoundingClientRect().top < window.innerHeight) {
+                el.style.opacity = "1";
+                el.style.transform = "translateY(0)";
+            }
+        });
+        // set default active tab highlight
+        document.querySelector('.tab-item[data-tab="home"]').classList.add('active');
+    });
+</script>
+</body>
+</html>
